@@ -1,0 +1,110 @@
+//- views/layout.pug
+doctype html
+html
+  head
+    meta(charset='utf-8')
+    meta(name='viewport', content='width=device-width, initial-scale=1')
+    title= tituloPagina || 'Artesanos.com'
+
+    // Bootstrap
+    link(
+      rel='stylesheet',
+      href='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css'
+    )
+
+    // CSS propio
+    link(rel='stylesheet', href='/css/styles.css')
+
+  body
+    // ======================================
+    // NAVBAR
+    // ======================================
+    nav.navbar.navbar-expand-lg.navbar-light.bg-light.mb-4
+      .container
+        a.navbar-brand(href='/') Artesanos.com
+
+        button.navbar-toggler(
+          type='button',
+          data-bs-toggle='collapse',
+          data-bs-target='#navbarNav',
+          aria-controls='navbarNav',
+          aria-expanded='false',
+          aria-label='Toggle navigation'
+        )
+          span.navbar-toggler-icon
+
+        #navbarNav.collapse.navbar-collapse
+          ul.navbar-nav.ms-auto
+
+            if usuario
+              // -------------------------------
+              // AMISTADES
+              // -------------------------------
+              li.nav-item
+                a.nav-link(href='/amistades/buscar') Buscar amigos
+              li.nav-item
+                a.nav-link(href='/amistades/solicitudes') Solicitudes 
+              li.nav-item
+                a.nav-link(href='/amistades') Mis amistades
+
+              // -------------------------------
+              // CAMPANITA DE NOTIFICACIONES
+              // -------------------------------
+              li.nav-item
+                a#notif-toggle.nav-link.position-relative(href='/notificaciones')
+                  span.me-1 🔔
+
+                  // Badge SIEMPRE presente — visible solo si notifNoLeidas > 0
+                  span#notif-count.position-absolute.top-0.start-100.translate-middle.badge.rounded-pill.bg-danger(
+                    style= notifNoLeidas && notifNoLeidas > 0 ? '' : 'display:none'
+                  ) #{notifNoLeidas || 0}
+
+              // -------------------------------
+              // OTROS MÓDULOS
+              // -------------------------------
+              li.nav-item
+                a.nav-link(href='/usuario/perfil') Mi perfil
+              li.nav-item
+                a.nav-link(href='/album') Mis álbumes
+              li.nav-item
+                a.nav-link(href='/muro') Mi muro
+              li.nav-item
+                a.nav-link(href='/buscar') Buscar
+              li.nav-item
+                a.nav-link(href="/usuario/perfil/estadisticas") Estadísticas
+
+              li.nav-item
+                a.nav-link(href='/usuario/logout') Cerrar sesión
+
+            else
+              li.nav-item
+                a.nav-link(href='/usuario/login') Iniciar sesión
+              li.nav-item
+                a.nav-link(href='/usuario/registro') Registrarse
+
+    // ======================================
+    // CONTENIDO PRINCIPAL
+    // ======================================
+    .container
+      block content
+
+    // ======================================
+    // SCRIPTS
+    // ======================================
+    script(
+      src='https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js'
+    )
+
+    // ===========================
+    // Socket.IO + Notificaciones
+    // ===========================
+    if usuario
+      // Variable global
+      script.
+        window.USUARIO_LOGUEADO_ID = !{usuario.id};
+
+      // Cliente socket.io
+      script(src="/socket.io/socket.io.js")
+
+      // Archivo JS de notificaciones
+      script(src="/js/notificaciones.js")

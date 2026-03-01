@@ -1,0 +1,39 @@
+//- views/publico/usuario.pug
+extends ../layout
+
+block content
+  .container
+    .row.mb-3
+      .col
+        h1.mb-1 Portafolio público
+        h4.text-muted.mb-0 #{autor.nombre} #{autor.apellido}
+
+    .mb-3
+      a.btn.btn-outline-secondary(href='/') ← Volver al inicio
+
+    if !albums || albums.length === 0
+      .alert.alert-info Este usuario todavía no tiene álbumes públicos.
+    else
+      each album in albums
+        .card.mb-4
+          .card-header
+            h5.mb-0= album.titulo
+          .card-body
+            if album.descripcion
+              p.text-muted.mb-3= album.descripcion
+
+            if album.imagenes && album.imagenes.length > 0
+              .row
+                each img in album.imagenes
+                  .col-12.col-sm-6.col-md-4.col-lg-3.mb-3
+                    .card.h-100.shadow-sm
+                      img.card-img-top(
+                        src=`/uploads/imagen/${img.ruta}`
+                        alt=img.descripcion || 'Obra'
+                        style="object-fit: cover; height: 200px; width: 100%;"
+                      )
+                      if img.descripcion
+                        .card-body
+                          p.card-text.text-truncate= img.descripcion
+            else
+              p.text-muted Este álbum no tiene imágenes.

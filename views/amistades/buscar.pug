@@ -1,0 +1,52 @@
+//- views/amistades/buscar.pug
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+      h1.mb-4 Buscar amigos
+
+      form.mb-4(method='get', action='/amistades/buscar')
+        .input-group
+          input.form-control(
+            type='text',
+            name='q',
+            placeholder='Nombre, apellido o email'
+            value=q
+          )
+          button.btn.btn-outline-secondary(type='submit') Buscar
+
+      if lista && lista.length
+        table.table.table-hover.align-middle
+          thead
+            tr
+              th Nombre
+              th Email
+              th Estado
+              th.text-end Acción
+          tbody
+            each item in lista
+              tr
+                td #{item.usuario.nombre} #{item.usuario.apellido}
+                td= item.usuario.email
+                td
+                  if item.estado === 'amigo'
+                    span.badge.bg-success Amigo
+                  else if item.estado === 'pendiente_enviada'
+                    span.badge.bg-warning.text-dark Solicitud enviada
+                  else if item.estado === 'pendiente_recibida'
+                    span.badge.bg-info.text-dark Te envió solicitud
+                  else if item.estado === 'rechazada'
+                    span.badge.bg-secondary Rechazada
+                  else
+                    span.badge.bg-light.text-dark Sin relación
+
+                td.text-end
+                  if item.estado === 'ninguna' || item.estado === 'rechazada'
+                    // 👇 IMPORTANTE: /amistades/solicitar/...
+                    form(method='post', action=`/amistades/solicitar/${item.usuario.id}`)
+                      button.btn.btn-sm.btn-primary(type='submit') Enviar solicitud
+                  else
+                    button.btn.btn-sm.btn-outline-secondary(type='button', disabled)= item.texto
+      else
+        p.text-muted No se encontraron usuarios que coincidan con la búsqueda.

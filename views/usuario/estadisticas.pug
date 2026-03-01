@@ -1,0 +1,51 @@
+//- views/usuario/estadisticas.pug
+extends ../layout
+
+block content
+  .container
+    .d-flex.justify-content-between.align-items-center.mb-4
+      h1.mb-0 Estadísticas
+      a.btn.btn-outline-secondary(href="/usuario/perfil") Volver a mi perfil
+
+    .row.g-3
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Álbumes 
+            h2.mb-0= stats.albumesCount
+           
+
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Imágenes subidas
+            h2.mb-0= stats.imagenesCount
+
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Amistades aceptadas
+            h2.mb-0= stats.amistadesCount
+
+    hr.my-4
+
+    .row.g-3
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Comentarios recibidos
+            h2.mb-0= stats.comentariosRecibidosCount
+
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Comentarios hechos
+            h2.mb-0= stats.comentariosHechosCount
+
+      .col-12.col-md-4
+        .card.shadow-sm
+          .card-body
+            h6.text-muted.mb-1 Compartidas / Recibidas
+            h2.mb-0 #{stats.compartidasEnviadasCount} / #{stats.compartidasRecibidasCount}
+            
+            

@@ -1,0 +1,81 @@
+//- views/muro/index.pug
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+
+      // ==========================
+      // Título + Filtros
+      // ==========================
+      -
+        const modo = (typeof tipo !== 'undefined' && tipo) ? tipo : 'compartidas';
+        const tituloMuro =
+          modo === 'todas' ? 'Mi muro (todas las obras)' :
+          modo === 'mias' ? 'Mis obras' :
+          'Mi muro de imágenes recibidas';
+
+      .d-flex.justify-content-between.align-items-center.mb-3
+        h1.mb-0= tituloMuro
+        a.btn.btn-sm.btn-outline-secondary(href="/buscar") Buscar
+
+      .btn-group.mb-4(role="group" aria-label="Filtro de muro")
+        a.btn.btn-outline-primary(class=(modo==='compartidas' ? 'active' : ''), href="/muro?tipo=compartidas") Compartidas
+        a.btn.btn-outline-primary(class=(modo==='mias' ? 'active' : ''), href="/muro?tipo=mias") Mis obras
+        a.btn.btn-outline-primary(class=(modo==='todas' ? 'active' : ''), href="/muro?tipo=todas") Todas
+
+      // ==========================
+      // Lista (acepta lista o imagenesCompartidas)
+      // ==========================
+      -
+        const listaFinal =
+          (typeof lista !== 'undefined' && lista) ||
+          imagenesCompartidas ||
+          imagenes ||
+          compartidas;
+
+      if listaFinal && listaFinal.length
+        .row
+          each item in listaFinal
+            - const img   = item.imagen || item;
+            - const fecha = item.fecha_comparticion || item.fecha || null;
+
+            .col-sm-6.col-md-4.col-lg-3.mb-3
+              .card.h-100.shadow-sm
+
+                a(href=`/album/imagen/${img.id}?from=muro`)
+                  img.card-img-top.imagen-miniatura(
+                    src=`/uploads/imagen/${img.ruta}`,
+                    alt=img.descripcion || 'Imagen'
+                  )
+
+                .card-body
+                  if img.descripcion
+                    p.card-text.text-truncate.mb-2= img.descripcion
+
+                  if img.tags && img.tags.length
+                    span.badge.bg-secondary.mb-2= img.tags[0].nombre
+                  else
+                    span.badge.bg-light.text-dark.mb-2 Sin categoría
+
+                  // Info de compartida (solo si existe origen)
+                  if item.origen
+                    small.text-muted
+                      | Compartida por 
+                      strong #{item.origen.nombre} #{item.origen.apellido}
+                      if fecha
+                        br
+                        | el #{fecha.toLocaleString()}
+                  else if fecha
+                    small.text-muted
+                      | Fecha: #{fecha.toLocaleString()}
+
+                .card-footer.bg-transparent.text-end
+                  a.btn.btn-sm.btn-outline-primary(href=`/album/imagen/${img.id}?from=muro`) Ver
+      else
+        if modo === 'mias'
+          p.text-muted No tenés obras publicadas todavía en tus álbumes.
+        else if modo === 'todas'
+          p.text-muted No hay obras para mostrar todavía.
+        else
+          p.text-muted No tenés imágenes compartidas todavía.

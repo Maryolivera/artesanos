@@ -1,0 +1,78 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      h1.mb-4 Registro de usuario
+
+      if error
+        .alert.alert-danger
+          | #{error}
+
+      if errores && errores.length
+        .alert.alert-danger
+          ul.mb-0
+            each err in errores
+              li= err
+
+      form(method="POST", action="/usuario/registro", autocomplete="off")
+        .mb-3
+          label.form-label(for="nombre") Nombre
+          input#nombre.form-control(
+            type="text",
+            name="nombre",
+            required,
+            minlength="2",
+            maxlength="100",
+            value=(datos && datos.nombre ? datos.nombre : '')
+          )
+
+        .mb-3
+          label.form-label(for="apellido") Apellido
+          input#apellido.form-control(
+            type="text",
+            name="apellido",
+            required,
+            minlength="2",
+            maxlength="100",
+            value=(datos && datos.apellido ? datos.apellido : '')
+          )
+
+        .mb-3
+          label.form-label(for="email") Correo electrónico
+          input#email.form-control(
+            type="email",
+            name="email",
+            required,
+            maxlength="100",
+            autocomplete="off",
+            value=(datos && datos.email ? datos.email : '')
+          )
+
+        .mb-3
+          label.form-label(for="password") Contraseña
+          input#password.form-control(
+            type="password",
+            name="password",
+            required,
+            minlength="8"
+            autocomplete="new-password"
+          )
+          .form-text
+            | Mínimo 8 caracteres. Ideal que combine letras y números.
+
+        .mb-3
+          label.form-label(for="passwordConfirm") Confirmar contraseña
+          input#passwordConfirm.form-control(
+            type="password",
+            name="passwordConfirm",
+            required,
+            minlength="8"
+          )
+
+        button.btn.btn-primary.w-100.mt-2(type="submit") Crear cuenta
+
+      .mt-3.text-center
+        a(href="/usuario/login") ¿Ya tienes cuenta? Inicia sesión
+        br
+        a(href="/") ← Volver al inicio

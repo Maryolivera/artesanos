@@ -1,0 +1,99 @@
+//- views/buscar/index.pug
+extends ../layout
+
+block content
+  .container
+    .d-flex.justify-content-between.align-items-center.mb-3
+      h1.mb-0= tituloPagina
+      .d-flex.gap-2
+        a.btn.btn-outline-secondary(href="/usuario/perfil") Volver a mi perfil
+        a.btn.btn-outline-secondary(href="/buscar") Limpiar
+
+    form(method="get", action="/buscar").row.g-2.mb-4
+      .col-12.col-md-10
+        input.form-control(
+          type="text",
+          name="q",
+          placeholder="Buscar por obra, álbum, usuario o etiqueta..."
+          value=q
+          required
+        )
+      .col-12.col-md-2
+        button.btn.btn-primary.w-100(type="submit") Buscar
+
+    if !q || q.trim() === ''
+      .alert.alert-secondary Escribí algo para buscar.
+    else
+
+      // ==========================
+      // IMÁGENES
+      // ==========================
+      h3.mb-3 Imágenes
+      if !imagenes || imagenes.length === 0
+        .alert.alert-info No hay imágenes que coincidan.
+      else
+        .row
+          each item in imagenes
+            - const img = item.imagen || item;
+            .col-12.col-sm-6.col-md-4.col-lg-3.mb-3
+              .card.h-100.shadow-sm
+                a(href=`/album/imagen/${img.id}?from=buscar`)
+                  img.card-img-top(
+                    src=`/uploads/imagen/${img.ruta}`
+                    alt=img.descripcion || 'Imagen'
+                    style="object-fit: cover; height: 200px; width: 100%;"
+                  )
+
+                .card-body
+                  if img.descripcion
+                    p.card-text.text-truncate.mb-2= img.descripcion
+
+                  if img.tags && img.tags.length
+                    span.badge.bg-secondary.mb-2= img.tags[0].nombre
+                  else
+                    span.badge.bg-light.text-dark.mb-2 Sin categoría
+
+                  if item.origen
+                    small.text-muted
+                      | Compartida por 
+                      strong #{item.origen.nombre} #{item.origen.apellido}
+                  else
+                    small.text-muted Mis obras
+
+                .card-footer.bg-transparent.text-end
+                  a.btn.btn-sm.btn-outline-primary(href=`/album/imagen/${img.id}?from=buscar`) Ver
+
+      hr.my-4
+
+      // ==========================
+      // ÁLBUMES
+      // ==========================
+      h3.mb-3 Álbumes 
+      if !albumes || albumes.length === 0
+        .alert.alert-info No hay álbumes que coincidan.
+      else
+        ul.list-group.mb-4
+          each a in albumes
+            li.list-group-item.d-flex.justify-content-between.align-items-center
+              div
+                strong= a.titulo
+                if a.descripcion
+                  br
+                  small.text-muted= a.descripcion
+              a.btn.btn-sm.btn-outline-primary(href=`/album/${a.id}`) Ver
+
+      hr.my-4
+
+      // ==========================
+      // USUARIOS
+      // ==========================
+      h3.mb-3 Usuarios
+      if !usuarios || usuarios.length === 0
+        .alert.alert-info No hay usuarios que coincidan.
+      else
+        ul.list-group
+          each u in usuarios
+            li.list-group-item.d-flex.justify-content-between.align-items-center
+              div
+                strong #{u.nombre} #{u.apellido}
+              a.btn.btn-sm.btn-outline-primary(href=`/publico/usuario/${u.id}`) Ver portafolio

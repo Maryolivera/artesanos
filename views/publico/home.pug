@@ -1,0 +1,49 @@
+//- views/publico/home.pug
+extends ../layout
+
+block content
+  .container
+    .row.mb-4
+      .col
+        h1.mb-2 Bienvenido a Artesanos.com
+        p.text-muted
+          | Obras públicas de usuarios con portafolio habilitado.
+
+    if !imagenes || imagenes.length === 0
+      .alert.alert-info No hay obras públicas por ahora.
+    else
+      .row
+        each img in imagenes
+          - const autor = img.album && img.album.usuario ? img.album.usuario : null
+          .col-12.col-sm-6.col-md-4.col-lg-3.mb-3
+            .card.h-100.shadow-sm
+              a(href= autor ? `/publico/usuario/${autor.id}` : '#')
+                img.card-img-top(
+                  src=`/uploads/imagen/${img.ruta}`
+                  alt=img.descripcion || 'Obra'
+                  style="object-fit: cover; height: 200px; width: 100%;"
+                )
+
+              .card-body
+                if img.descripcion
+                  p.card-text.text-truncate.mb-2= img.descripcion
+
+                if autor
+                  p.mb-1
+                    small.text-muted Autor:
+                    | 
+                    strong #{autor.nombre} #{autor.apellido}
+                    if img.tags && img.tags.length
+                      span.badge.bg-secondary.ms-2= img.tags[0].nombre
+
+                if img.album
+                  small.text-muted
+                    | Álbum:
+                    | 
+                    span= ' ' + img.album.titulo
+
+              .card-footer.bg-transparent
+                if autor
+                  a.btn.btn-sm.btn-outline-primary.w-100(href=`/publico/usuario/${autor.id}`) Ver portafolio
+                else
+                  span.text-muted Autor no disponible

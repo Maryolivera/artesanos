@@ -1,0 +1,95 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+
+      // ==========================
+      // DETALLE DE LA IMAGEN
+      // ==========================
+      .card.mb-4
+        .card-body
+          if imagen && imagen.ruta
+            img.img-fluid.mb-3(
+              src=`/uploads/imagen/${imagen.ruta}`
+              alt='Imagen'
+            )
+
+          if imagen && imagen.descripcion
+            p.mb-2= imagen.descripcion
+
+          if imagen && imagen.album
+            small.text-muted
+              | Álbum:
+              strong= ' ' + imagen.album.titulo
+
+      // ==========================
+      // COMENTARIOS
+      // ==========================
+      .card
+        .card-header
+          h5.mb-0 Comentarios
+
+        .card-body
+          // ---- LISTA ----
+          if comentarios && comentarios.length > 0
+            each comentario in comentarios
+              .d-flex.mb-3
+                if comentario.autor && comentario.autor.foto_perfil
+                  img.rounded-circle.me-3(
+                    src=`/uploads/avatars/${comentario.autor.foto_perfil}`
+                    alt=comentario.autor.nombre
+                    width="40"
+                    height="40"
+                  )
+                else
+                  .rounded-circle.bg-secondary.me-3.d-flex.justify-content-center.align-items-center(style="width:40px;height:40px;")
+                    span.text-white
+                      if comentario.autor && comentario.autor.nombre
+                        = comentario.autor.nombre.charAt(0).toUpperCase()
+                      else
+                        = '?'
+
+                .flex-grow-1
+                  .d-flex.justify-content-between
+                    strong
+                      if comentario.autor && comentario.autor.nombre
+                        = comentario.autor.nombre
+                      else
+                        | Usuario
+                    small.text-muted
+                      if comentario.fecha_comentario
+                        = new Date(comentario.fecha_comentario).toLocaleString()
+                  p.mb-0= comentario.texto
+          else
+            p.text-muted No hay comentarios todavía.
+
+          hr
+
+          // ---- FORMULARIO ----
+          - const esMia = (usuario && imagen && imagen.album && imagen.album.usuarioId === usuario.id)
+
+          if usuario && !esMia
+            form(method="POST", action=`/comentarios/imagenes/${imagen.id}/comentarios`)
+              .mb-3
+                label.form-label(for="texto") Agregar comentario
+                textarea#texto.form-control(
+                  name="texto"
+                  rows="3"
+                  required
+                )
+              button.btn.btn-primary(type="submit") Comentar
+          else if !usuario
+            p.text-muted
+              | Debes
+              a(href="/usuario/login")  iniciar sesión
+              |  para comentar.
+
+      // ==========================
+      // VOLVER
+      // ==========================
+      .mt-3
+        if desdeMuro
+          a.btn.btn-secondary(href="/muro") Volver al muro
+        else
+          a.btn.btn-secondary(href=`/album/${imagen.albumId}`) Volver al álbum

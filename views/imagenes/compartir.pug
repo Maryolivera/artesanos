@@ -1,0 +1,40 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+      h1.mb-4 Compartir imagen
+
+      .row
+        // ==========================
+        // Columna de la IMAGEN
+        // ==========================
+        .col-md-8.mb-3
+          .card.h-100.shadow-sm.text-center
+            img.card-img-top(
+              src=`/uploads/imagen/${imagen.ruta}`
+              alt=imagen.descripcion || 'Imagen'
+              style="object-fit: contain; max-height: 250px; width: 100%; background-color: #f8f9fa;"
+            )
+
+            .card-body
+              if imagen.descripcion
+                p.card-text.text-truncate= imagen.descripcion
+
+        // ==========================
+        // Columna del FORMULARIO
+        // ==========================
+        .col-md-8
+          if usuarios && usuarios.length
+            form(method="post", action=`/album/imagenes/${imagen.id}/compartir`)
+              .mb-3
+                label.form-label(for="usuarioDestinoId") Elegí un amigo para compartir:
+                select.form-select(name="usuarioDestinoId", id="usuarioDestinoId", required)
+                  option(value="") -- Seleccionar amigo --
+                  each u in usuarios
+                    option(value=u.id)= `${u.nombre} ${u.apellido}`
+
+              button.btn.btn-primary(type="submit") Compartir
+          else
+            p.text-muted No tenés amistades con las que puedas compartir todavía.
+            a.btn.btn-secondary.mt-2(href="/amistades/buscar") Buscar amigos

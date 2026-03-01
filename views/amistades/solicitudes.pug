@@ -1,0 +1,33 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+      h1.mb-4 Solicitudes pendientes
+
+      if solicitudes && solicitudes.length
+        table.table.table-hover.align-middle
+          thead
+            tr
+              th Nombre
+              th Email
+              th.text-center Acción
+          tbody
+            each s in solicitudes
+              tr
+                // Nombre completo
+                td #{s.origen.nombre} #{s.origen.apellido}
+
+                // Email
+                td= s.origen.email
+
+                // Botones aceptar/rechazar
+                td.text-center
+                  form.d-inline(method='post', action=`/amistades/aceptar/${s.id}`)
+                    button.btn.btn-sm.btn-success(type='submit') Aceptar
+
+                  form.d-inline(method='post', action=`/amistades/rechazar/${s.id}`)
+                    button.btn.btn-sm.btn-outline-danger(type='submit') Rechazar
+      else
+        .alert.alert-info.text-center.mt-4
+          | No tenés solicitudes pendientes por ahora.

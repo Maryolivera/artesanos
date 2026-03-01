@@ -1,0 +1,62 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      h1.mb-4 Editar perfil
+
+      if error
+        .alert.alert-danger #{error}
+
+      form(method="POST", action="/usuario/perfil/editar")
+        .mb-3
+          label.form-label(for="nombre") Nombre
+          input#nombre.form-control(
+            type="text",
+            name="nombre",
+            required,
+            minlength="2",
+            maxlength="100",
+            value=usuario.nombre
+          )
+
+        .mb-3
+          label.form-label(for="apellido") Apellido
+          input#apellido.form-control(
+            type="text",
+            name="apellido",
+            required,
+            minlength="2",
+            maxlength="100",
+            value=usuario.apellido
+          )
+
+        .mb-3
+          label.form-label(for="email") Correo electrónico
+          input#email.form-control(
+            type="email",
+            name="email",
+            required,
+            maxlength="100",
+            value=usuario.email
+          )
+
+        .mb-3
+          label.form-label(for="intereses") Intereses
+          textarea#intereses.form-control(name="intereses", rows="3")= usuario.intereses
+
+        .mb-3
+          label.form-label(for="antecedentes") Antecedentes
+          textarea#antecedentes.form-control(name="antecedentes", rows="3")= usuario.antecedentes
+
+        .form-check.form-switch.mb-3
+          if usuario.portafolioPublico
+            input.form-check-input#pp(type="checkbox", name="portafolioPublico", checked)
+          else
+            input.form-check-input#pp(type="checkbox", name="portafolioPublico")
+          label.form-check-label(for="pp") Portafolio público
+
+        button.btn.btn-primary.w-100(type="submit") Guardar cambios
+
+      .mt-3
+        a(href="/usuario/perfil") ← Volver al perfil

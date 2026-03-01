@@ -1,0 +1,56 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      h1.mb-4 Mi perfil
+
+      .card.mb-3
+        .card-body
+          .d-flex.align-items-center.mb-3
+            if usuario.foto_perfil
+              img.rounded-circle.me-3(
+                src=`/uploads/avatars/${usuario.foto_perfil}`,
+                alt="Foto de perfil",
+                width="80",
+                height="80"
+              )
+            else
+              .rounded-circle.bg-secondary.me-3.d-flex.justify-content-center.align-items-center(
+                style="width:80px;height:80px;color:white;"
+              )
+                span.fs-3 #{usuario.nombre.charAt(0)}#{usuario.apellido.charAt(0)}
+
+            .flex-grow-1
+              h4.mb-0 #{usuario.nombre} #{usuario.apellido}
+              p.text-muted.mb-0 #{usuario.email}
+
+          // Formulario para cambiar avatar
+          form(action="/usuario/avatar", method="post", enctype="multipart/form-data")
+            label.form-label.mb-1 Cambiar foto de perfil:
+            input.form-control(type="file", name="avatar", accept="image/*", required)
+            button.btn.btn-sm.btn-success.mt-2(type="submit") Subir nueva foto
+
+          hr
+
+          h5 Datos del perfil
+
+          p
+            strong Intereses:
+            | #{usuario.intereses || '—'}
+
+          p
+            strong Antecedentes:
+            | #{usuario.antecedentes || '—'}
+
+          p
+            strong Portafolio público:
+            if usuario.portafolioPublico
+              span.text-success Sí
+            else
+              span.text-muted No
+
+      .d-flex.flex-column.gap-2.mt-4
+        a.btn.btn-primary(href="/usuario/perfil/editar") Editar perfil
+        a.btn.btn-warning(href="/usuario/perfil/password") Cambiar contraseña
+        a.btn.btn-outline-secondary(href="/") ← Volver al inicio

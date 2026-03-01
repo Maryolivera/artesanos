@@ -1,0 +1,48 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-5
+      h1.mb-4 Iniciar sesión
+
+      if error
+        .alert.alert-danger #{error}
+
+      form(method="POST", action="/usuario/login", autocomplete="off")
+
+        // Campos fantasma anti-autocomplete
+        input(type="text", style="display:none")
+        input(type="password", style="display:none")
+
+        .mb-3
+          label.form-label(for="email") Correo electrónico
+          input#email.form-control(
+            type="email",
+            name="email",
+            required,
+            autocomplete="off",
+            value="",
+            readonly,
+            onfocus="this.removeAttribute('readonly');"
+          )
+
+        .mb-3
+          label.form-label(for="password") Contraseña
+          input#password.form-control(
+            type="password",
+            name="password",
+            required,
+            autocomplete="off",
+            value="",
+            readonly,
+            onfocus="this.removeAttribute('readonly');"
+          )
+
+        button.btn.btn-primary.w-100(type="submit") Iniciar sesión
+
+      .mt-3.text-center
+        a(href="/usuario/registro") ¿No tenés cuenta? Registrate
+        br
+        a(href="/") ← Volver al inicio
+
+

@@ -1,0 +1,65 @@
+extends layout
+
+block content
+  .container.py-5
+    .row.align-items-center.justify-content-between
+      .col-lg-6.mb-4
+        h1.display-4.mb-3 Bienvenido a Artesanos.com
+        p.lead.mb-4
+          | La red social pensada para artesanos, artistas y creadores.
+          |  Comparte tus obras, organiza tus álbumes y conecta con otros apasionados del arte.
+
+        ul.list-unstyled.mb-4
+          li.mb-2
+            i.fas.fa-check-circle.me-2
+            | Crea tu perfil y muestra tus intereses.
+          li.mb-2
+            i.fas.fa-check-circle.me-2
+            | Sube tus imágenes y organízalas en álbumes.
+          li.mb-2
+            i.fas.fa-check-circle.me-2
+            | Comparte tus obras con tus contactos y recibe comentarios.
+
+        .d-flex.flex-wrap.gap-2
+          a.btn.btn-primary.btn-lg(href="/usuario/registro") Registrarse
+          a.btn.btn-outline-secondary.btn-lg(href="/usuario/login") Iniciar sesión
+
+        p.text-muted.mt-3.mb-0
+          small Inspírate, crea y comparte con la comunidad de Artesanos.com
+
+    // =====================================
+    // FEED PÚBLICO (PORTAFOLIOS PÚBLICOS)
+    // =====================================
+    hr.my-5
+
+    h3.mb-3 Obras destacadas (portafolios públicos)
+
+    if imagenesPublicas && imagenesPublicas.length
+      .row.g-3
+        each img in imagenesPublicas
+          - const tieneAlbum = img.album && img.album.usuario
+          - const autorId = tieneAlbum ? img.album.usuario.id : null
+          - const autorNombre = tieneAlbum ? `${img.album.usuario.nombre} ${img.album.usuario.apellido}` : 'Autor'
+
+          .col-sm-6.col-md-4.col-lg-3
+            .card.h-100.shadow-sm
+              if autorId
+                a(href=`/publico/usuario/${autorId}`)
+                  img.card-img-top(
+                    src=`/uploads/imagen/${img.ruta}`
+                    alt=img.descripcion || 'Obra'
+                    style="object-fit: cover; height: 200px; width: 100%;"
+                  )
+              else
+                img.card-img-top(
+                  src=`/uploads/imagen/${img.ruta}`
+                  alt=img.descripcion || 'Obra'
+                  style="object-fit: cover; height: 200px; width: 100%;"
+                )
+
+              .card-body
+                small.text-muted= autorNombre
+                if img.descripcion
+                  p.mb-0.text-truncate= img.descripcion
+    else
+      p.text-muted Todavía no hay obras públicas para mostrar.

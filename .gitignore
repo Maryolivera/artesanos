@@ -1,0 +1,14 @@
+# env / secretos
+.env
+
+# dependencias
+node_modules/
+
+# configs de editor
+.vscode/
+
+# logs
+*.log
+
+# sistema
+.DS_Store

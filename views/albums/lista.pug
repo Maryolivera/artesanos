@@ -1,0 +1,43 @@
+extends ../layout
+
+block content
+  .d-flex.justify-content-between.align-items-center.mb-3
+    h1 #{tituloPagina}
+
+    a.btn.btn-primary(href="/album/nuevo") Nuevo álbum
+
+  if !albums || albums.length === 0
+    p.text-muted Todavía no tienes álbumes creados.
+  else
+    .row
+      each album in albums
+        .col-md-4.mb-3
+          .card.h-100
+            .card-body
+              h5.card-title= album.titulo
+
+              if album.descripcion
+                p.card-text= album.descripcion
+
+              if album.fecha_creacion
+                p.small.text-muted
+                  | Fecha: #{album.fecha_creacion.toLocaleDateString()}
+
+            .card-footer.d-flex.justify-content-between
+              // Ver detalle
+              a.btn.btn-sm.btn-outline-primary(
+                href=`/album/${album.id}`
+              ) Ver
+
+              // Editar
+              a.btn.btn-sm.btn-outline-secondary(
+                href=`/album/${album.id}/editar`
+              ) Editar
+
+              // Eliminar
+              form(action="/album/eliminar" method="POST" onsubmit="return confirm('¿Seguro que quieres eliminar este álbum?');")
+                input(type="hidden" name="id" value=album.id)
+                button.btn.btn-sm.btn-outline-danger(type="submit") Eliminar
+
+  hr.mt-4
+  a.btn.btn-secondary(href="/usuario/perfil") Volver a mi perfil

@@ -1,0 +1,96 @@
+//- views/albums/detalle.pug
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-10.col-lg-8
+
+      // Título del álbum
+      h1.mb-3= album.titulo
+
+      // Descripción del álbum
+      if album.descripcion
+        p.text-muted.mb-2= album.descripcion
+
+      // Información del álbum
+      p.text-muted.mb-4
+        | Tipo:
+        strong #{' ' + (album.tipo || 'propio')}
+        |  · Creado el 
+        strong #{' ' + album.fecha_creacion.toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: 'numeric' })}
+
+      // ✅ BOTÓN CONTACTAR (solo en álbum compartido)
+      if esAlbumCompartido
+        .mb-3
+          a.btn.btn-success(
+            href=`mailto:?subject=Consulta desde Artesanos.com&body=Hola,%0D%0A%0D%0AVi una imagen que me compartiste en Artesanos.com y quería consultarte.%0D%0A%0D%0AGracias.`
+          ) Contactar a este artesano
+
+      // ==========================
+      // Botones principales
+      // ==========================
+      .d-flex.justify-content-between.align-items-center.mb-4
+        a.btn.btn-outline-secondary(href="/album") Volver a mis albunes
+
+        if puedeSubirImagen
+          a.btn.btn-primary(href=`/album/${album.id}/imagenes/nueva`) Subir nueva imagen
+
+      hr
+
+      // ==========================
+      // LISTADO DE IMÁGENES
+      // ==========================
+      if album.imagenes && album.imagenes.length
+        h3.mb-3 Imágenes del álbum
+
+        .row
+          each img in album.imagenes
+            .col-sm-6.col-md-4.col-lg-3.mb-3
+              .card.h-100.shadow-sm
+
+                // Miniatura clickeable
+                -
+                  const urlDetalle = esAlbumCompartido
+                    ? `/album/imagen/${img.id}?from=muro`
+                    : `/album/imagenes/${img.id}`
+
+                a(href=urlDetalle)
+                  img.card-img-top(
+                    src=`/uploads/imagen/${img.ruta}`
+                    alt=img.descripcion || 'Imagen'
+                    style="object-fit: cover; height: 200px; width: 100%;"
+                  )
+
+                .card-body
+                  if img.descripcion
+                    p.card-text.text-truncate.mb-2= img.descripcion
+
+                  // ✅ Categoría (Tag) - 1 sola
+                  if img.tags && img.tags.length
+                    span.badge.bg-secondary= img.tags[0].nombre
+
+                if !esAlbumCompartido
+                  .card-footer.bg-transparent.d-flex.justify-content-between
+                    a.btn.btn-sm.btn-outline-primary(
+                      href=`/album/imagenes/${img.id}/compartir`
+                    ) Compartir
+
+                    form(
+                      action=`/album/imagenes/${img.id}/eliminar`
+                      method="POST"
+                    )
+                      button.btn.btn-sm.btn-outline-danger(
+                        type="submit"
+                        onclick="return confirm('¿Eliminar esta imagen?');"
+                      ) Eliminar
+
+      else
+        if puedeSubirImagen
+          p.text-muted.mt-3
+            | Este álbum aún no tiene imágenes. 
+            a(href=`/album/${album.id}/imagenes/nueva`) ¡Subí la primera!
+        else
+          p.text-muted.mt-3
+            | Este es un álbum de imágenes compartidas por tu amigo.
+            br
+            | Las imágenes que comparta con vos se verán en tu muro y en esta sección.

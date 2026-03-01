@@ -1,0 +1,9 @@
+.imagen-miniatura {
+  max-width: 100%;
+  height: 200px !important;   /* ← esto asegura que Bootstrap no lo overridee */
+  object-fit: cover;
+  display: block;
+  margin: 0 auto;
+}
+
+

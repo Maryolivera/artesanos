@@ -1,0 +1,35 @@
+extends ../layout
+
+block content
+  h1.mb-3 #{tituloPagina}
+
+  if errores && errores.length
+    .alert.alert-danger
+      ul.mb-0
+        each e in errores
+          li= e
+
+  form(action="/album/editar" method="POST")
+    // ID oculto para saber qué álbum actualizar
+    input(type="hidden" name="id" value=valores.id)
+
+    .mb-3
+      label.form-label(for="titulo") Título del álbum
+      input.form-control(
+        type="text"
+        id="titulo"
+        name="titulo"
+        required
+        value=valores.titulo || ''
+      )
+
+    .mb-3
+      label.form-label(for="descripcion") Descripción
+      textarea.form-control(
+        id="descripcion"
+        name="descripcion"
+        rows="3"
+      )= valores.descripcion || ''
+
+    button.btn.btn-primary(type="submit") Guardar cambios
+    a.btn.btn-secondary.ms-2(href="/album") Cancelar

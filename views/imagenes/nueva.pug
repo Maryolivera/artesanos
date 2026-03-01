@@ -1,0 +1,53 @@
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      h1.mb-4 Subir imagen al álbum: #{album.titulo}
+
+      //- Mensaje opcional
+      p.text-muted
+        | Selecciona una imagen de tu computadora y (si quieres) agrega una descripcion.
+
+      form(method="post", enctype="multipart/form-data")
+        .mb-3
+          label.form-label(for="descripcion") Descripción (opcional)
+          textarea.form-control(
+            name="descripcion"
+            id="descripcion"
+            rows="3"
+           
+          )
+
+        // ==========================
+        // CATEGORÍA (1 sola obligatoria)
+        // ==========================
+        .mb-3
+          label.form-label(for="tagId") Categoría
+          select.form-select(
+            name="tagId"
+            id="tagId"
+            required
+          )
+            option(value="") -- Elegí una categoría --
+            if tags && tags.length > 0
+              each tag in tags
+                option(value=tag.id)= tag.nombre
+            else
+              option(value="") No hay categorías disponibles
+
+        .mb-3
+          label.form-label(for="ruta") Archivo de imagen
+          input.form-control(
+            type="file"
+            name="ruta"
+            id="ruta"
+            accept="image/*"
+            required
+          )
+
+        .d-flex.justify-content-between
+          a.btn.btn-secondary(href=`/albums/${album.id}`)
+            | Volver al álbum
+          button.btn.btn-primary(type="submit")
+            | Subir imagen

@@ -1,0 +1,60 @@
+//- views/notificaciones/lista.pug
+extends ../layout
+
+block content
+  .row.justify-content-center
+    .col-md-8.col-lg-6
+      .card
+        .card-header
+          h5.mb-0 Mis notificaciones
+
+        .card-body
+          if notificaciones && notificaciones.length > 0
+            ul.list-group
+              each notif in notificaciones
+                li.list-group-item.d-flex.justify-content-between.align-items-center
+                  .me-3
+                    if notif.tipo === 'comentario'
+                      strong Nueva notificacion
+                      br
+                      small.text-muted= notif.mensaje
+                    else if notif.tipo === 'solicitud'
+                      strong Nueva notificacion
+                      br
+                      small.text-muted= notif.mensaje
+                    else
+                      strong Notificación
+                      br
+                      small.text-muted= notif.mensaje
+
+                  if notif.tipo === 'solicitud'
+                    a.btn.btn-sm.btn-outline-primary(href='/amistades/solicitudes') Ver
+                  else if notif.tipo === 'comentario'
+                    a.btn.btn-sm.btn-outline-primary(href=`/album/imagen/${notif.referenciaId}?from=muro`) Ver
+                  else
+                    a.btn.btn-sm.btn-outline-secondary(href='/notificaciones') Ver
+          else
+            p.mb-0.text-muted No tenés notificaciones por ahora.
+
+      //- ✅ Script inline (NO depende de block scripts del layout)
+      script.
+        document.addEventListener('DOMContentLoaded', async () => {
+          try {
+            await fetch('/notificaciones/marcar-leidas', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+              },
+              body: JSON.stringify({})
+            });
+
+            const badge = document.getElementById('notif-count');
+            if (badge) {
+              badge.textContent = '0';
+              badge.style.display = 'none';
+            }
+          } catch (e) {
+            console.warn('No se pudieron marcar notificaciones como leídas:', e);
+          }
+        });
